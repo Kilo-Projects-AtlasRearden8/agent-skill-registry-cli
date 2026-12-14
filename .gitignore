@@ -1,5 +1,8 @@
-agent_skill_registry.egg-info/
-__pycache__/
 *.pyc
-.venv/
 .env
+.env.*
+.venv/
+__pycache__/
+agent_skill_registry.egg-info/
+dist/*.tmp
+node_modules/

@@ -1,0 +1,5 @@
+agent_skill_registry.egg-info/
+__pycache__/
+*.pyc
+.venv/
+.env

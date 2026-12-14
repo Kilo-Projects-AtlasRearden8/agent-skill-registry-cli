@@ -1,0 +1,18 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "agent-skill-registry"
+version = "1.0.0"
+description = "Local-first CLI to register, tag, search, and export AI agent skills."
+requires-python = ">=3.8"
+readme = "README.md"
+license = {text = "MIT"}
+authors = [{name = "Asdale Dynamics, LLC"}]
+
+[project.scripts]
+agent-skill-registry = "agent_skill_registry.cli:main"
+
+[tool.setuptools]
+packages = ["agent_skill_registry"]

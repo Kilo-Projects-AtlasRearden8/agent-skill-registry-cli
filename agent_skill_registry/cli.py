@@ -33,6 +33,29 @@ def cmd_register(args) -> None:
     print(f"registered: {skill.id}  {skill.title}")
 
 
+def cmd_update(args) -> None:
+    store = SkillStore(args.store)
+    skill = store.get(args.id)
+    if skill is None:
+        print(f"error: skill not found: {args.id}", file=sys.stderr)
+        sys.exit(1)
+    if args.title:
+        skill.title = args.title
+    if args.content is not None:
+        skill.content = args.content
+    if args.file:
+        try:
+            with open(args.file, "r", encoding="utf-8") as fh:
+                skill.content = fh.read()
+        except OSError as exc:
+            print(f"error: cannot read file {args.file}: {exc}", file=sys.stderr)
+            sys.exit(1)
+    if args.tag is not None:
+        skill.tags = [t for t in args.tag if t]
+    store.add(skill)
+    print(f"updated: {skill.id}  {skill.title}")
+
+
 def cmd_list(args) -> None:
     store = SkillStore(args.store)
     skills = store.list()
@@ -119,8 +142,8 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument(
         "--store",
-        default=str(DEFAULT_STORE),
-        help=f"Path to the JSON skills store (default: {DEFAULT_STORE})",
+        default=None,
+        help=f"Path to the JSON skills store (default: {DEFAULT_STORE}, or AGENT_SKILL_REGISTRY_STORE)",
     )
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -131,6 +154,14 @@ def build_parser() -> argparse.ArgumentParser:
     p_register.add_argument("--tag", action="append", help="Tag to apply (repeatable)")
     p_register.add_argument("--id", help="Explicit skill id (optional)")
     p_register.set_defaults(func=cmd_register)
+
+    p_update = sub.add_parser("update", help="Update an existing skill by id")
+    p_update.add_argument("id", help="Skill id to update")
+    p_update.add_argument("title", nargs="?", help="New skill title (optional)")
+    p_update.add_argument("--content", help="New skill content text")
+    p_update.add_argument("--file", help="Read new skill content from a file")
+    p_update.add_argument("--tag", action="append", help="Replace all tags (repeatable)")
+    p_update.set_defaults(func=cmd_update)
 
     p_list = sub.add_parser("list", help="List registered skills")
     p_list.add_argument("--tag", help="Filter by tag")
